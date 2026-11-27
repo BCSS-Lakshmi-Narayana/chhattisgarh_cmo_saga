@@ -262,7 +262,7 @@ const extractAndFetchUrlContent = async (text) => {
 
 const monitorYoutubeSource = async (source) => {
   try {
-    if (!blugateClient.hasCredentials()) {
+    if (!blugateClient.hasCredentials('youtube')) {
       console.warn('[YouTube Monitor] ⚠️ BluGate credentials not configured. Skipping scan.');
       await Source.findOneAndUpdate({ id: source.id }, { last_checked: new Date() });
       return [];
@@ -406,7 +406,7 @@ const { scrapeProfile, getHealthyAccount } = require('./scraperService');
 const monitorXSource = async (source, options = {}) => {
   try {
     let tweets = [];
-    const useRapidApi = blugateClient.hasCredentials();
+    const useRapidApi = blugateClient.hasCredentials('twitter');
     const useOfficialApi = !!process.env.X_BEARER_TOKEN;
 
     let userData = null;
@@ -665,7 +665,7 @@ const monitorXSource = async (source, options = {}) => {
 const monitorInstagramSource = async (source, accessToken) => {
   try {
     if (!rapidApiInstagramService.hasCredentials()) {
-      console.warn('[Instagram Monitor] ⚠️ No Instagram credentials (RAPIDAPI_INSTAGRAM_KEYS or BluGate) configured. Skipping scan.');
+      console.warn('[Instagram Monitor] ⚠️ BluGate credentials not configured. Skipping scan.');
       await Source.findOneAndUpdate({ id: source.id }, { last_checked: new Date() });
       return [];
     }

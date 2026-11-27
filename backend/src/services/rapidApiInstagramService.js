@@ -1,18 +1,11 @@
-const axios = require('axios');
 const blugateClient = require('./blugateClient');
 
-const INSTAGRAM_BASE = `${blugateClient.GATEWAY_BASE}/instagram`;
 
-// Direct RapidAPI mode. When RAPIDAPI_INSTAGRAM_KEYS is set, Instagram calls go
-// straight to RAPIDAPI_INSTAGRAM_HOST with that key; when it is unset, they go
-// through BluGate exactly as before. Only the first key is used (no rotation).
-const getDirectKey = () => String(process.env.RAPIDAPI_INSTAGRAM_KEYS || '').split(',')[0].trim().replace(/^"|"$/g, '');
-const getDirectHost = () => String(process.env.RAPIDAPI_INSTAGRAM_HOST || 'instagram120.p.rapidapi.com').trim();
-const useDirect = () => !!getDirectKey();
-const providerLabel = () => (useDirect() ? 'RapidAPI' : 'BluGate');
+// All Instagram calls go through BluGate, like every other platform.
+const providerLabel = () => blugateClient.providerLabel();
 
-/** True when Instagram can be fetched, either directly or through BluGate. */
-const hasCredentials = () => useDirect() || blugateClient.hasCredentials();
+/** True when BluGate credentials are configured. */
+const hasCredentials = () => blugateClient.hasCredentials('instagram');
 
 // ─── Cooldown Tracking (single BluGate client key — no rotation) ──────────
 let cooldownUntil = 0;
@@ -68,25 +61,13 @@ const rapidPost = async (path, data, _retryCount = 0) => {
     }
 
     try {
-        const direct = useDirect();
-        const response = await axios.post(
-            direct ? `https://${getDirectHost()}${path}` : `${INSTAGRAM_BASE}${path}`,
+        const response = await blugateClient.call('instagram', {
+            method: 'post',
+            path,
             data,
-            {
-                headers: direct
-                    ? {
-                        'x-rapidapi-key': getDirectKey(),
-                        'x-rapidapi-host': getDirectHost(),
-                        'Content-Type': 'application/json'
-                    }
-                    : {
-                        ...blugateClient.getHeaders(),
-                        'Content-Type': 'application/json'
-                    },
-                timeout: 30000, // 30s timeout
-                ...(direct ? {} : blugateClient.responseOptions()),
-            }
-        );
+            headers: { 'Content-Type': 'application/json' },
+            timeout: 30000, // 30s timeout
+        });
 
         markSuccess();
         return response;
