@@ -66,7 +66,7 @@ const leaderSources = () => {
     await mongoose.connect(process.env.MONGODB_URI, dbName ? { dbName } : undefined);
     console.log(`Database: ${mongoose.connection.name}${dryRun ? '   (DRY-RUN: nothing is written)' : ''}`);
 
-    const canResolveYoutube = blugateClient.hasCredentials();
+    const canResolveYoutube = blugateClient.hasCredentials('youtube');
     const seen = new Set();
     const counts = { added: 0, existing: 0, duplicate: 0, failed: 0 };
 
