@@ -3,6 +3,7 @@ const { DEFAULT_VERTICAL } = require('../config/verticals');
 const { topicFor } = require('../utils/mhTopicLexicon');
 const { interleaveByVertical } = require('../utils/tenantRotation');
 const { responseLooksDoubleEncoded } = require('../utils/textEncoding');
+const { adaptXPayload } = require('../utils/xLegacyAdapter');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
@@ -539,6 +540,7 @@ const rapidApiGet = async (path, rawParams, maxRetries = 2) => {
             path,
             params,
         }), { label: 'BluGate X search' });
+        adaptXPayload(res.data); // new X layout → legacy layout the parsers read
 
         if (!responseLooksDoubleEncoded(res.data)) return res;
 
